@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Movie Details</title>
+</head>
+<body style="background:black;color:white;font-family:sans-serif">
+
+<h1 id="title"></h1>
+<img id="poster" width="200"/>
+<p id="year"></p>
+<p id="rating"></p>
+
+<button>▶ Play</button>
+<button>⏸ Resume</button>
+
+<h2>🤖 Recommended</h2>
+<div id="recommend"></div>
+
+<script>
+const id = new URLSearchParams(window.location.search).get("id");
+
+fetch(`http://localhost:5000/movie/${id}`)
+.then(res => res.json())
+.then(movie => {
+  document.getElementById("title").innerText = movie.title;
+  document.getElementById("poster").src = movie.poster;
+  document.getElementById("year").innerText = movie.year;
+  document.getElementById("rating").innerText = "⭐ " + movie.rating;
+
+  return fetch(`http://localhost:5000/recommend/${movie.genres[0]}`);
+})
+.then(res => res.json())
+.then(data => {
+  document.getElementById("recommend").innerHTML =
+    data.map(m => `<p>${m.title}</p>`).join("");
+});
+</script>
+
+</body>
+</html>
